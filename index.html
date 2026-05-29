@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Köket på Gränsgatan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#faf4e9; --paper:#fffaf2; --ink:#3a2e25; --muted:#8a7a68;
+    --terra:#c2693f; --terra-dark:#a8542f; --olive:#7d8456; --gold:#cc9b54;
+    --line:#e7dcc8; --shadow:0 6px 22px rgba(90,60,30,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--cream); color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased}
+  h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,"Iowan Old Style","Palatino Linotype",serif}
+  a{color:var(--terra-dark)}
+
+  header{text-align:center; padding:34px 20px 10px}
+  header .kicker{letter-spacing:.32em; text-transform:uppercase; font-size:11px; color:var(--gold); font-weight:700}
+  header h1{font-size:42px; margin:6px 0 2px; font-style:italic; font-weight:400}
+  header p{color:var(--muted); margin:0; font-size:14px}
+
+  nav{display:flex; gap:6px; justify-content:center; margin:18px auto 8px; flex-wrap:wrap}
+  nav button{font-family:Georgia,serif; font-size:15px; background:transparent; border:none;
+    color:var(--muted); padding:8px 18px; border-radius:999px; cursor:pointer; transition:.15s}
+  nav button:hover{color:var(--ink)}
+  nav button.active{background:var(--terra); color:#fff; box-shadow:var(--shadow)}
+
+  .wrap{max-width:1080px; margin:0 auto; padding:10px 20px 70px}
+
+  .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin:14px 0 12px}
+  .search{flex:1; min-width:200px; max-width:380px; padding:11px 16px; border:1px solid var(--line);
+    border-radius:999px; background:var(--paper); font-size:15px; color:var(--ink); outline:none}
+  .search:focus{border-color:var(--gold)}
+  .addbtn{background:var(--olive); color:#fff; border:none; padding:11px 20px; border-radius:999px;
+    font-size:14px; cursor:pointer; font-family:Georgia,serif; white-space:nowrap; box-shadow:var(--shadow)}
+  .addbtn:hover{filter:brightness(1.06)}
+
+  .filterbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; margin:0 0 8px}
+  .filterbar select{padding:8px 13px; border:1px solid var(--line); border-radius:999px; background:var(--paper);
+    color:var(--ink); font-size:13px; font-family:inherit; cursor:pointer; outline:none}
+  .filterbar select:focus{border-color:var(--gold)}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; justify-content:center}
+  .chip{font-size:12.5px; padding:6px 13px; border-radius:999px; border:1px solid var(--line);
+    background:var(--paper); color:var(--muted); cursor:pointer; transition:.15s; white-space:nowrap}
+  .chip:hover{border-color:var(--gold); color:var(--ink)}
+  .chip.active{background:var(--olive); color:#fff; border-color:var(--olive)}
+  .chip.fav.active{background:var(--terra); border-color:var(--terra)}
+  .linkbtn{background:none; border:none; color:var(--terra-dark); cursor:pointer; font-size:13px; text-decoration:underline; padding:6px}
+  .count{text-align:center; color:var(--muted); font-size:13px; margin:6px 0 18px}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:22px}
+  .card{background:var(--paper); border-radius:14px; overflow:hidden; cursor:pointer;
+    box-shadow:var(--shadow); border:1px solid var(--line); transition:transform .18s, box-shadow .18s;
+    display:flex; flex-direction:column}
+  .card:hover{transform:translateY(-4px); box-shadow:0 14px 30px rgba(90,60,30,.18)}
+  .card .ph{position:relative; aspect-ratio:1/1; overflow:hidden; background:#eee}
+  .card .ph img{width:100%; height:100%; object-fit:cover; display:block}
+  .card .tag{position:absolute; top:10px; left:10px; background:rgba(255,250,242,.92);
+    color:var(--terra-dark); font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px;
+    text-transform:uppercase; letter-spacing:.05em}
+  .fav{position:absolute; top:8px; right:8px; width:34px; height:34px; border-radius:50%; border:none;
+    background:rgba(255,250,242,.92); cursor:pointer; font-size:16px; line-height:1; display:flex;
+    align-items:center; justify-content:center; box-shadow:var(--shadow); transition:transform .12s}
+  .fav:hover{transform:scale(1.14)}
+  .card .body{padding:13px 14px 15px}
+  .card h3{margin:0 0 5px; font-size:17px; line-height:1.25}
+  .card .meta{font-size:12px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .card .meta .lk{color:var(--terra)}
+
+  .overlay{position:fixed; inset:0; background:rgba(50,35,20,.55); display:none; align-items:center; justify-content:center; padding:20px; z-index:50}
+  .overlay.open{display:flex}
+  .modal{background:var(--paper); border-radius:18px; max-width:760px; width:100%; max-height:90vh; overflow:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,.3); position:relative}
+  .modal .hero{width:100%; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:18px 18px 0 0}
+  .modal .close{position:absolute; top:14px; right:14px; width:36px; height:36px; border-radius:50%; border:none;
+    background:rgba(255,250,242,.92); font-size:18px; cursor:pointer; box-shadow:var(--shadow); color:var(--ink)}
+  .modal .content{padding:24px 30px 30px}
+  .modal .titlerow{display:flex; align-items:flex-start; gap:12px; justify-content:space-between}
+  .modal h2{margin:0 0 4px; font-size:30px; font-style:italic; font-weight:400}
+  .modal .favbig{flex-shrink:0; background:none; border:none; cursor:pointer; font-size:26px; line-height:1; margin-top:4px}
+  .modal .submeta{color:var(--muted); font-size:13px; margin-bottom:18px; display:flex; gap:10px; flex-wrap:wrap}
+  .pill{display:inline-block; background:var(--cream); border:1px solid var(--line); color:var(--muted);
+    font-size:12px; padding:3px 10px; border-radius:999px}
+  .sect{margin-top:20px}
+  .sect h4{font-family:Georgia,serif; font-size:13px; text-transform:uppercase; letter-spacing:.15em; color:var(--gold); margin:0 0 10px}
+  .ings{list-style:none; padding:0; margin:0; columns:2; column-gap:30px}
+  .ings li{padding:5px 0 5px 18px; position:relative; font-size:14.5px; break-inside:avoid}
+  .ings li::before{content:""; position:absolute; left:0; top:12px; width:6px; height:6px; border-radius:50%; background:var(--terra)}
+  .steps{padding-left:0; margin:0; counter-reset:s; list-style:none}
+  .steps li{position:relative; padding:0 0 14px 40px; font-size:14.5px}
+  .steps li::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:-2px;
+    width:26px; height:26px; border-radius:50%; background:var(--olive); color:#fff; font-family:Georgia,serif;
+    display:flex; align-items:center; justify-content:center; font-size:14px}
+  .sources{display:flex; flex-wrap:wrap; gap:8px}
+  .sources a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; background:var(--cream);
+    border:1px solid var(--line); border-radius:999px; padding:8px 15px; font-size:13.5px; color:var(--ink)}
+  .sources a:hover{border-color:var(--gold)}
+  .editbtn{margin-top:24px; background:var(--terra); color:#fff; border:none; padding:11px 22px; border-radius:999px;
+    font-size:14px; cursor:pointer; font-family:Georgia,serif}
+  .editbtn:hover{background:var(--terra-dark)}
+  .editbtn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line); margin-left:8px}
+  .editbtn.danger{background:transparent; color:#b34; border:1px solid #e3b9c0; margin-left:8px}
+
+  .edit label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--gold); margin:16px 0 6px; font-family:Georgia,serif}
+  .edit input, .edit textarea{width:100%; padding:10px 13px; border:1px solid var(--line); border-radius:10px;
+    font-size:14.5px; background:var(--cream); color:var(--ink); font-family:inherit; outline:none}
+  .edit input:focus, .edit textarea:focus{border-color:var(--gold)}
+  .edit textarea{min-height:84px; resize:vertical}
+  .edit .row{display:flex; gap:12px; flex-wrap:wrap}
+  .edit .row > div{flex:1; min-width:140px}
+  .hint{font-size:11px; color:var(--muted); text-transform:none; letter-spacing:0; font-family:inherit; font-weight:400}
+  .req{color:var(--terra); font-weight:400}
+  .optnote{font-size:12px; color:var(--muted); margin:18px 0 -4px; font-style:italic}
+  .photopick{border:2px dashed var(--line); border-radius:12px; padding:22px; text-align:center; cursor:pointer; background:var(--cream); font-size:14px; color:var(--muted)}
+  .photopick:hover{border-color:var(--gold)}
+  .photopick img{max-width:100%; max-height:230px; border-radius:10px; display:block; margin:0 auto}
+
+  .roulette{text-align:center; padding:10px 0 40px}
+  .roulette h2{font-size:26px; font-style:italic; font-weight:400; margin-bottom:6px}
+  .roulette .filt{margin:18px 0 26px}
+  .dice{background:var(--terra); color:#fff; border:none; font-family:Georgia,serif; font-size:19px;
+    padding:15px 38px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow); transition:.15s}
+  .dice:hover{background:var(--terra-dark); transform:translateY(-2px)}
+  .pick{max-width:440px; margin:34px auto 0; background:var(--paper); border-radius:18px; overflow:hidden;
+    box-shadow:var(--shadow); border:1px solid var(--line); cursor:pointer; display:none}
+  .pick.show{display:block; animation:pop .35s ease}
+  @keyframes pop{from{opacity:0; transform:scale(.94)} to{opacity:1; transform:scale(1)}}
+  .pick img{width:100%; aspect-ratio:4/3; object-fit:cover; display:block}
+  .pick .pb{padding:18px 22px 22px}
+  .pick h3{margin:0 0 6px; font-size:24px; font-style:italic; font-weight:400; font-family:Georgia,serif}
+  .pick .meta{color:var(--muted); font-size:13px}
+
+  .stats h2{font-size:26px; font-style:italic; font-weight:400; text-align:center; margin-bottom:24px}
+  .bignums{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-bottom:34px}
+  .bn{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:22px 16px; text-align:center; box-shadow:var(--shadow)}
+  .bn .n{font-family:Georgia,serif; font-size:34px; color:var(--terra); line-height:1.05}
+  .bn .l{font-size:12.5px; color:var(--muted); margin-top:7px; text-transform:uppercase; letter-spacing:.08em}
+  .panel{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:22px; box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 16px; font-size:18px; font-style:italic; font-weight:400}
+  .bar{display:flex; align-items:center; gap:12px; margin-bottom:9px; font-size:13.5px}
+  .bar .lab{width:130px; text-align:right; color:var(--muted); flex-shrink:0}
+  .bar .track{flex:1; background:var(--cream); border-radius:999px; height:18px; overflow:hidden}
+  .bar .fill{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),var(--terra))}
+  .bar .v{width:34px; color:var(--muted); flex-shrink:0}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+  @media(max-width:680px){.cols{grid-template-columns:1fr} .ings{columns:1} .modal .content{padding:20px}}
+  .tagcloud{display:flex; flex-wrap:wrap; gap:8px}
+  .tagcloud span{background:var(--cream); border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:13px; color:var(--ink)}
+  .tagcloud span b{color:var(--terra); font-family:Georgia,serif}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:10px 20px 40px}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:12px 22px; border-radius:999px; font-size:14px; box-shadow:var(--shadow); opacity:0; transition:.3s; pointer-events:none; z-index:100; max-width:90vw; text-align:center}
+  .toast.show{opacity:1}
+
+  /* micro-animations */
+  .card.reveal{opacity:0; transform:translateY(20px)}
+  .card.reveal.in{opacity:1; transform:none; transition:opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1)}
+  @keyframes heartpop{0%{transform:scale(1)}35%{transform:scale(1.5)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+  .fav.pop{animation:heartpop .42s ease}
+
+  footer .dedication{font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:17px; color:var(--terra-dark); margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">hemlagat &nbsp;·&nbsp; sedan 2024</div>
+  <h1>Köket på Gränsgatan</h1>
+  <p id="sub">allt vi har lagat, på ett ställe</p>
+</header>
+
+<nav>
+  <button data-view="cookbook" class="active">Kokbok</button>
+  <button data-view="roulette">Vad blir det till middag?</button>
+  <button data-view="stats">Köket i siffror</button>
+</nav>
+
+<div class="wrap">
+
+  <section id="cookbook">
+    <div class="controls">
+      <input class="search" id="search" placeholder="Sök efter en rätt eller ingrediens…">
+      <button class="addbtn" id="addBtn">＋ Lägg till måltid</button>
+    </div>
+    <div class="chips" id="toggles" style="margin-bottom:8px"></div>
+    <div class="filterbar">
+      <select id="fCuisine"></select>
+      <select id="fProtein"></select>
+      <select id="fSort">
+        <option value="new">Senaste först</option>
+        <option value="old">Äldsta först</option>
+        <option value="az">Namn (A–Ö)</option>
+      </select>
+      <button class="linkbtn" id="clearF">Rensa filter</button>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="roulette" style="display:none">
+    <div class="roulette">
+      <h2>kan ni inte bestämma er? låt köket välja.</h2>
+      <p style="color:var(--muted); margin:0 0 4px">filtrera lite, snurra sen.</p>
+      <div class="chips filt" id="rfilters"></div>
+      <button class="dice" id="spin">🎲 &nbsp;Snurra hjulet</button>
+      <div class="pick" id="pick"></div>
+    </div>
+  </section>
+
+  <section id="stats" style="display:none">
+    <div class="stats">
+      <h2>Köket på Gränsgatan, i siffror</h2>
+      <div class="bignums" id="bignums"></div>
+      <div class="cols">
+        <div class="panel"><h3>Vad vi lagar (kök)</h3><div id="cuisineBars"></div></div>
+        <div class="panel"><h3>Vad som ligger på tallriken (protein)</h3><div id="proteinBars"></div></div>
+      </div>
+      <div class="panel"><h3>Mest älskade ingredienser</h3><div class="tagcloud" id="ingCloud"></div></div>
+      <div class="cols">
+        <div class="panel"><h3>Hur vi lagar (svårighetsgrad)</h3><div id="effortBars"></div></div>
+        <div class="panel"><h3>När vi äter det</h3><div id="mealBars"></div></div>
+      </div>
+      <div class="panel"><h3>Matlagning genom månaderna</h3><div id="timeBars"></div></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<footer>
+  <div class="dedication">för Elina ❤️</div>
+  gjort med kärlek · ändringar och nya rätter sparas i den här webbläsaren · använd “Exportera” för att spara dem permanent
+</footer>
+
+<script src="meals.js"></script>
+<script>
+/* ---------- data + lokala ändringar ---------- */
+const LS_EDITS = "koketEdits";
+const LS_NEW   = "koketNyaMaltider";
+let edits   = JSON.parse(localStorage.getItem(LS_EDITS) || "{}");
+let newMeals= JSON.parse(localStorage.getItem(LS_NEW)   || "[]");
+
+function applyEdits(m){ const e=Object.assign({}, m, edits[m.id] || {}); if(!e.sources)e.sources=[]; return e; }
+function rebuild(){ DATA = window.MEALS.concat(newMeals).map(applyEdits); }
+let DATA; rebuild();
+
+function saveEdit(id, patch){
+  edits[id] = Object.assign({}, edits[id], patch);
+  localStorage.setItem(LS_EDITS, JSON.stringify(edits));
+  rebuild();
+}
+function addMeal(meal){ newMeals.push(meal); localStorage.setItem(LS_NEW, JSON.stringify(newMeals)); rebuild(); }
+function deleteMeal(id){
+  newMeals = newMeals.filter(m=>m.id!==id); delete edits[id];
+  localStorage.setItem(LS_NEW, JSON.stringify(newMeals));
+  localStorage.setItem(LS_EDITS, JSON.stringify(edits)); rebuild();
+}
+function toggleFav(id){ const m=DATA.find(x=>x.id===id); saveEdit(id,{fav:!m.fav}); }
+
+/* ---------- hjälpare ---------- */
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!==undefined)e.innerHTML=h; return e;};
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+function fmtDate(d){ return new Date(d).toLocaleDateString("sv-SE",{year:"numeric",month:"long",day:"numeric"}); }
+function attr(s){ return String(s).replace(/"/g,"&quot;"); }
+function isQuick(m){ return /Under 20|20–30/.test(m.time); }
+function platform(url){
+  const u=String(url).toLowerCase();
+  if(u.includes("tiktok")) return {icon:"🎬", name:"TikTok"};
+  if(u.includes("instagram")) return {icon:"📷", name:"Instagram"};
+  if(u.includes("youtube")||u.includes("youtu.be")) return {icon:"▶️", name:"YouTube"};
+  if(u.includes("pinterest")) return {icon:"📌", name:"Pinterest"};
+  return {icon:"🍝", name:"Recept"};
+}
+
+/* ---------- vyer ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  ["cookbook","roulette","stats"].forEach(v=>$("#"+v).style.display="none");
+  $("#"+b.dataset.view).style.display="block";
+  if(b.dataset.view==="stats") renderStats();
+});
+
+/* ---------- filter + kokbok ---------- */
+let cActive=new Set();
+const toggleDefs=[
+  {key:"fav",   label:"❤ Favoriter", cls:"fav", test:m=>m.fav===true},
+  {key:"snabbt",label:"⚡ Snabbt",    test:m=>isQuick(m)},
+  {key:"veg",   label:"🌱 Vegetariskt", test:m=>m.veg===true},
+];
+function renderToggles(){
+  const box=$("#toggles"); box.innerHTML="";
+  toggleDefs.forEach(t=>{
+    const chip=el("button","chip "+(t.cls||"")+(cActive.has(t.key)?" active":""),t.label);
+    chip.onclick=()=>{ cActive.has(t.key)?cActive.delete(t.key):cActive.add(t.key); renderToggles(); renderGrid(); };
+    box.appendChild(chip);
+  });
+}
+function fillSelect(sel, values, current){
+  const keep = current!==undefined ? current : sel.value;
+  sel.innerHTML="";
+  values.forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=v; sel.appendChild(o); });
+  if(values.includes(keep)) sel.value=keep;
+}
+function renderFilters(){
+  renderToggles();
+  fillSelect($("#fCuisine"), ["Alla kök", ...Array.from(new Set(DATA.map(m=>m.cuisine))).sort((a,b)=>a.localeCompare(b,"sv"))]);
+  fillSelect($("#fProtein"), ["Alla proteiner", ...Array.from(new Set(DATA.map(m=>m.protein))).sort((a,b)=>a.localeCompare(b,"sv"))]);
+}
+function refreshCount(){
+  const visible=$("#grid").children.length; const favN=DATA.filter(m=>m.fav).length;
+  $("#count").textContent=`${visible} ${visible===1?"rätt":"rätter"}${favN?` · ${favN} favoriter`:""}`;
+}
+let _io=null;
+function revealCards(){
+  if(_io) _io.disconnect();
+  _io=new IntersectionObserver((ents)=>{ ents.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); _io.unobserve(e.target); } }); },{threshold:.06});
+  [...$("#grid").children].forEach((c,i)=>{ c.style.transitionDelay=Math.min(i*28,320)+"ms"; _io.observe(c); });
+}
+function renderGrid(){
+  const q=$("#search").value.trim().toLowerCase();
+  const cu=$("#fCuisine").value, pr=$("#fProtein").value, sort=$("#fSort").value;
+  let list=DATA.filter(m=>{
+    if(!toggleDefs.every(t=>!cActive.has(t.key)||t.test(m))) return false;
+    if(cu && cu!=="Alla kök" && m.cuisine!==cu) return false;
+    if(pr && pr!=="Alla proteiner" && m.protein!==pr) return false;
+    if(q){ const hay=(m.title+" "+m.ingredients.join(" ")+" "+m.cuisine+" "+m.protein).toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+  list.sort((a,b)=> sort==="az" ? a.title.localeCompare(b.title,"sv")
+                  : sort==="old" ? new Date(a.date)-new Date(b.date)
+                  : new Date(b.date)-new Date(a.date));
+  const favN=DATA.filter(m=>m.fav).length;
+  $("#count").textContent = `${list.length} ${list.length===1?"rätt":"rätter"}${favN?` · ${favN} favoriter`:""}`;
+  const grid=$("#grid"); grid.innerHTML="";
+  if(list.length===0){ grid.innerHTML=`<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:30px">inga rätter matchar. <a href="#" onclick="clearFilters();return false">rensa filtren?</a></p>`; return; }
+  list.forEach((m)=>{
+    const card=el("div","card reveal");
+    const lk = m.sources && m.sources.length ? `<span class="lk">🔗</span>` : "";
+    card.innerHTML = `<div class="ph"><span class="tag">${m.cuisine}</span>
+      <button class="fav" title="Favorit" data-id="${m.id}">${m.fav?"❤️":"🤍"}</button>
+      <img loading="lazy" src="${m.img}" alt="${attr(m.title)}"></div>
+      <div class="body"><h3>${m.title}</h3>
+      <div class="meta"><span>${m.protein}</span><span>·</span><span>${m.time}</span>${lk}</div></div>`;
+    card.querySelector(".fav").onclick=(e)=>{
+      e.stopPropagation(); const btn=e.currentTarget; toggleFav(m.id);
+      const nowFav=DATA.find(x=>x.id===m.id).fav;
+      btn.textContent = nowFav?"❤️":"🤍";
+      btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+      if(cActive.has("fav")) setTimeout(renderGrid, 460); else refreshCount();
+    };
+    card.onclick=()=>openDetail(m.id);
+    grid.appendChild(card);
+  });
+  revealCards();
+}
+function clearFilters(){ cActive.clear(); $("#search").value=""; $("#fCuisine").value="Alla kök"; $("#fProtein").value="Alla proteiner"; $("#fSort").value="new"; renderToggles(); renderGrid(); }
+$("#search").addEventListener("input", renderGrid);
+$("#fCuisine").addEventListener("change", renderGrid);
+$("#fProtein").addEventListener("change", renderGrid);
+$("#fSort").addEventListener("change", renderGrid);
+$("#clearF").onclick=clearFilters;
+
+/* ---------- detalj ---------- */
+function openDetail(id){
+  const m = DATA.find(x=>x.id===id);
+  const srcHtml = (m.sources&&m.sources.length)
+    ? `<div class="sect"><h4>Inspiration</h4><div class="sources">${m.sources.map(u=>{const p=platform(u); return `<a href="${attr(u)}" target="_blank" rel="noopener">${p.icon} ${p.name}</a>`;}).join("")}</div></div>`
+    : "";
+  $("#modal").innerHTML = `
+    <button class="close" onclick="closeModal()">×</button>
+    <img class="hero" src="${m.img}" alt="${attr(m.title)}">
+    <div class="content">
+      <div class="titlerow"><h2>${m.title}</h2>
+        <button class="favbig" title="Favorit" onclick="toggleFav('${m.id}');openDetail('${m.id}');renderGrid()">${m.fav?"❤️":"🤍"}</button></div>
+      <div class="submeta">
+        <span class="pill">${m.cuisine}</span><span class="pill">${m.mealType}</span>
+        <span class="pill">${m.protein}</span><span class="pill">${m.effort}</span>
+        <span class="pill">${m.time}</span><span class="pill">lagad ${fmtDate(m.date)}</span>
+      </div>
+      ${srcHtml}
+      <div class="sect"><h4>Ingredienser</h4>
+        <ul class="ings">${m.ingredients.map(i=>`<li>${i}</li>`).join("")}</ul></div>
+      <div class="sect"><h4>Så gjorde vi</h4>
+        <ol class="steps">${m.method.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+      <button class="editbtn" onclick="openEdit('${m.id}')">✏️ Ändra / rätta</button>
+    </div>`;
+  $("#overlay").classList.add("open");
+}
+
+/* ---------- redigera ---------- */
+function openEdit(id){
+  const m = DATA.find(x=>x.id===id);
+  const isNew = id.startsWith("NEW_");
+  $("#modal").innerHTML = `
+    <button class="close" onclick="closeModal()">×</button>
+    <div class="content edit">
+      <h2 style="font-size:24px">Ändra rätt</h2>
+      <label>Titel</label><input id="e_title" value="${attr(m.title)}">
+      <div class="row">
+        <div><label>Kök</label><input id="e_cuisine" value="${attr(m.cuisine)}"></div>
+        <div><label>Typ av måltid</label><input id="e_mealType" value="${attr(m.mealType)}"></div>
+      </div>
+      <div class="row">
+        <div><label>Protein</label><input id="e_protein" value="${attr(m.protein)}"></div>
+        <div><label>Svårighetsgrad</label><input id="e_effort" value="${attr(m.effort)}"></div>
+        <div><label>Tid</label><input id="e_time" value="${attr(m.time)}"></div>
+      </div>
+      <label>Inspiration / länkar <span class="hint">— en länk per rad (TikTok, Instagram, recept…)</span></label>
+      <textarea id="e_sources">${(m.sources||[]).join("\n")}</textarea>
+      <label>Ingredienser <span class="hint">— en per rad</span></label>
+      <textarea id="e_ings">${m.ingredients.join("\n")}</textarea>
+      <label>Tillvägagångssätt <span class="hint">— ett steg per rad</span></label>
+      <textarea id="e_method">${m.method.join("\n")}</textarea>
+      <div style="margin-top:22px">
+        <button class="editbtn" onclick="commitEdit('${m.id}')">Spara</button>
+        <button class="editbtn ghost" onclick="openDetail('${m.id}')">Avbryt</button>
+        ${isNew?`<button class="editbtn danger" onclick="confirmDelete('${m.id}')">Ta bort</button>`:""}
+      </div>
+    </div>`;
+}
+const lines = s => s.split("\n").map(x=>x.trim()).filter(Boolean);
+function commitEdit(id){
+  saveEdit(id, {
+    title: $("#e_title").value.trim(), cuisine: $("#e_cuisine").value.trim(),
+    mealType: $("#e_mealType").value.trim(), protein: $("#e_protein").value.trim(),
+    effort: $("#e_effort").value.trim(), time: $("#e_time").value.trim(),
+    veg: /veget/i.test($("#e_protein").value),
+    sources: lines($("#e_sources").value),
+    ingredients: lines($("#e_ings").value), method: lines($("#e_method").value)
+  });
+  toast("Sparat ✓"); renderFilters(); renderGrid(); openDetail(id);
+}
+function confirmDelete(id){
+  if(confirm("Ta bort den här rätten? (gäller bara rätter ni själva lagt till)")){
+    deleteMeal(id); closeModal(); renderFilters(); renderGrid(); toast("Borttagen");
+  }
+}
+function closeModal(){ $("#overlay").classList.remove("open"); }
+$("#overlay").addEventListener("click", e=>{ if(e.target.id==="overlay") closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+
+/* ---------- lägg till måltid ---------- */
+let pendingPhoto = null;
+$("#addBtn").onclick = openAdd;
+function openAdd(){
+  pendingPhoto = null;
+  const today = new Date().toISOString().slice(0,10);
+  $("#modal").innerHTML = `
+    <button class="close" onclick="closeModal()">×</button>
+    <div class="content edit">
+      <h2 style="font-size:24px">Lägg till måltid</h2>
+      <label>Foto <span class="req">*</span></label>
+      <div class="photopick" id="photopick">📷 Klicka för att välja eller ta en bild</div>
+      <input type="file" id="e_photo" accept="image/*" style="display:none">
+      <label>Titel <span class="req">*</span></label><input id="e_title" placeholder="t.ex. Krämig kycklingpasta">
+      <label>Inspiration / länkar <span class="hint">— klistra in TikTok, Instagram eller recept (en per rad)</span></label>
+      <textarea id="e_sources" placeholder="https://..."></textarea>
+
+      <p class="optnote">Resten är frivilligt, fyll i nu eller senare 👇</p>
+      <div class="row">
+        <div><label>Kök</label><input id="e_cuisine" placeholder="t.ex. Italienskt"></div>
+        <div><label>Typ av måltid</label><input id="e_mealType" value="Middag"></div>
+      </div>
+      <div class="row">
+        <div><label>Protein</label><input id="e_protein" placeholder="t.ex. Kyckling"></div>
+        <div><label>Svårighetsgrad</label><input id="e_effort" value="Medel"></div>
+        <div><label>Tid</label><input id="e_time" value="30–45 min"></div>
+      </div>
+      <label>Datum</label><input id="e_date" type="date" value="${today}">
+      <label>Ingredienser <span class="hint">— en per rad</span></label>
+      <textarea id="e_ings" placeholder="Pasta&#10;Grädde&#10;Parmesan"></textarea>
+      <label>Tillvägagångssätt <span class="hint">— ett steg per rad</span></label>
+      <textarea id="e_method" placeholder="Koka pastan&#10;Gör såsen&#10;Blanda ihop"></textarea>
+      <div style="margin-top:22px">
+        <button class="editbtn" onclick="commitAdd()">Spara rätt</button>
+        <button class="editbtn ghost" onclick="closeModal()">Avbryt</button>
+      </div>
+    </div>`;
+  $("#overlay").classList.add("open");
+  $("#photopick").onclick = ()=> $("#e_photo").click();
+  $("#e_photo").onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    resizeImage(f, 1400, 0.82).then(dataUrl=>{ pendingPhoto = dataUrl; $("#photopick").innerHTML = `<img src="${dataUrl}">`; });
+  };
+}
+function commitAdd(){
+  const title = $("#e_title").value.trim();
+  if(!title){ toast("Ge rätten en titel"); return; }
+  if(!pendingPhoto){ toast("Välj ett foto först"); return; }
+  const protein = $("#e_protein").value.trim() || "Blandat";
+  const meal = {
+    id: "NEW_" + Date.now(), title, img: pendingPhoto,
+    date: $("#e_date").value || new Date().toISOString().slice(0,10),
+    cuisine: $("#e_cuisine").value.trim() || "Övrigt",
+    mealType: $("#e_mealType").value.trim() || "Middag",
+    protein, veg: /veget/i.test(protein),
+    effort: $("#e_effort").value.trim() || "Medel",
+    time: $("#e_time").value.trim() || "30–45 min",
+    tags: [], sources: lines($("#e_sources").value),
+    ingredients: lines($("#e_ings").value), method: lines($("#e_method").value)
+  };
+  addMeal(meal); closeModal(); clearFilters(); renderFilters(); renderGrid();
+  toast("Tillagd ✓"); openDetail(meal.id);
+}
+function resizeImage(file, maxDim, quality){
+  return new Promise(res=>{
+    const img=new Image(); const rd=new FileReader();
+    rd.onload=()=>{ img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>h && w>maxDim){ h=h*maxDim/w; w=maxDim; } else if(h>maxDim){ w=w*maxDim/h; h=maxDim; }
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      res(c.toDataURL("image/jpeg",quality));
+    }; img.src=rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+
+/* ---------- roulette ---------- */
+const rFilterDefs = [
+  {key:"middag", label:"Middag", match:m=>m.mealType==="Middag"},
+  {key:"snabbt", label:"Snabbt (<30 min)", match:m=>isQuick(m)},
+  {key:"veg",    label:"Vegetariskt", match:m=>m.veg===true},
+  {key:"fav",    label:"❤ Favoriter", match:m=>m.fav===true},
+  {key:"kyckling",label:"Kyckling", match:m=>m.protein==="Kyckling"},
+  {key:"notkott",label:"Nötkött", match:m=>m.protein==="Nötkött"},
+  {key:"skaldjur",label:"Skaldjur", match:m=>m.protein==="Skaldjur"},
+  {key:"pasta",  label:"Pastakväll", match:m=>m.cuisine==="Italienskt"},
+];
+let rActive=new Set();
+function renderRFilters(){
+  const box=$("#rfilters"); box.innerHTML="";
+  rFilterDefs.forEach(f=>{
+    const chip=el("button","chip"+(rActive.has(f.key)?" active":""),f.label);
+    chip.onclick=()=>{ rActive.has(f.key)?rActive.delete(f.key):rActive.add(f.key); renderRFilters(); };
+    box.appendChild(chip);
+  });
+}
+$("#spin").onclick=()=>{
+  let pool = DATA.filter(m => rFilterDefs.every(f => !rActive.has(f.key) || f.match(m)));
+  if(pool.length===0){ toast("inga rätter matchar filtren – lätta på dem lite"); return; }
+  const pick = $("#pick"); let i=0, spins=12+Math.floor(Math.random()*8);
+  pick.classList.add("show");
+  const tick=()=>{
+    const m = pool[Math.floor(Math.random()*pool.length)];
+    pick.innerHTML = `<img src="${m.img}"><div class="pb"><h3>${m.title}</h3>
+      <div class="meta">${m.cuisine} · ${m.protein} · ${m.time}</div></div>`;
+    pick.onclick=()=>openDetail(m.id);
+    i++; if(i<spins) setTimeout(tick, 60+i*14);
+  };
+  tick();
+};
+
+/* ---------- statistik ---------- */
+function tally(arr){ const m={}; arr.forEach(k=>m[k]=(m[k]||0)+1); return m; }
+function barBlock(target, obj, opt={}){
+  const box=$(target); box.innerHTML="";
+  const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,opt.limit||99);
+  const max=Math.max(...entries.map(e=>e[1]),1);
+  entries.forEach(([k,v])=>{
+    const row=el("div","bar");
+    row.innerHTML=`<div class="lab">${k}</div><div class="track"><div class="fill" style="width:${Math.round(v/max*100)}%"></div></div><div class="v">${v}</div>`;
+    box.appendChild(row);
+  });
+}
+function renderStats(){
+  const total=DATA.length;
+  const cuisinesT=tally(DATA.map(m=>m.cuisine));
+  const proteins=tally(DATA.map(m=>m.protein));
+  const efforts=tally(DATA.map(m=>m.effort));
+  const meals=tally(DATA.map(m=>m.mealType));
+  const ings=tally([].concat(...DATA.map(m=>m.ingredients.map(i=>i.split(/[\/(]/)[0].trim()))));
+  const monthOrdered={};
+  DATA.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(m=>{
+    const k=new Date(m.date).toLocaleDateString("sv-SE",{month:"short",year:"2-digit"});
+    monthOrdered[k]=(monthOrdered[k]||0)+1;
+  });
+  const topCuisine=Object.entries(cuisinesT).sort((a,b)=>b[1]-a[1])[0];
+  const span=(()=>{ const ds=DATA.map(m=>new Date(m.date)).sort((a,b)=>a-b); return Math.max(1,Math.round((ds[ds.length-1]-ds[0])/(1000*60*60*24*30.4))); })();
+  const burrata=DATA.filter(m=>/burrata/i.test(m.ingredients.join(" "))).length;
+
+  $("#bignums").innerHTML = `
+    <div class="bn"><div class="n">${total}</div><div class="l">loggade måltider</div></div>
+    <div class="bn"><div class="n">${Object.keys(cuisinesT).length}</div><div class="l">kök</div></div>
+    <div class="bn"><div class="n">${topCuisine[0]}</div><div class="l">favoritkök</div></div>
+    <div class="bn"><div class="n">${burrata}</div><div class="l">burrata-skådningar 🧀</div></div>
+    <div class="bn"><div class="n">~${span}</div><div class="l">månader av matlagning</div></div>`;
+
+  barBlock("#cuisineBars", cuisinesT, {limit:10});
+  barBlock("#proteinBars", proteins);
+  barBlock("#effortBars", efforts);
+  barBlock("#mealBars", meals);
+  barBlock("#timeBars", monthOrdered);
+
+  const cloud=$("#ingCloud"); cloud.innerHTML="";
+  Object.entries(ings).sort((a,b)=>b[1]-a[1]).slice(0,22).forEach(([k,v])=>{
+    cloud.appendChild(el("span",null,`${k} <b>${v}</b>`));
+  });
+}
+
+/* ---------- export ---------- */
+function exportData(){
+  const merged = window.MEALS.concat(newMeals).map(applyEdits);
+  const content = "// Köket på Gränsgatan — måltidsdata (med era ändringar)\nwindow.MEALS = " + JSON.stringify(merged, null, 2) + ";\n";
+  const blob=new Blob([content],{type:"text/javascript"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="meals.js"; a.click();
+  toast("Laddade ner meals.js — ersätt den gamla filen för att spara");
+}
+(function(){
+  const f=document.querySelector("footer");
+  const btn=el("button","chip","⬇ Exportera (säkerhetskopia)");
+  btn.style.marginTop="10px"; btn.onclick=exportData;
+  f.appendChild(document.createElement("br")); f.appendChild(btn);
+})();
+
+/* ---------- init ---------- */
+$("#sub").textContent = `${DATA.length} hemlagade måltider och det blir fler`;
+renderFilters(); renderGrid(); renderRFilters();
+</script>
+</body>
+</html>
