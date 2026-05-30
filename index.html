@@ -186,7 +186,6 @@
   <section id="cookbook">
     <div class="controls">
       <input class="search" id="search" placeholder="Sök efter en rätt eller ingrediens…">
-      <button class="addbtn" id="addBtn">＋ Lägg till måltid</button>
     </div>
     <div class="chips" id="toggles" style="margin-bottom:8px"></div>
     <div class="filterbar">
@@ -236,7 +235,7 @@
 <div class="toast" id="toast"></div>
 <footer>
   <div class="dedication">för Elina ❤️</div>
-  gjort med kärlek · ändringar och nya rätter sparas i den här webbläsaren · använd “Exportera” för att spara dem permanent
+  gjort med kärlek · nya rätter dyker upp då och då
 </footer>
 
 <script src="meals.js"></script>
@@ -391,139 +390,14 @@ function openDetail(id){
         <ul class="ings">${m.ingredients.map(i=>`<li>${i}</li>`).join("")}</ul></div>
       <div class="sect"><h4>Så gjorde vi</h4>
         <ol class="steps">${m.method.map(s=>`<li>${s}</li>`).join("")}</ol></div>
-      <button class="editbtn" onclick="openEdit('${m.id}')">✏️ Ändra / rätta</button>
     </div>`;
   $("#overlay").classList.add("open");
 }
 
-/* ---------- redigera ---------- */
-function openEdit(id){
-  const m = DATA.find(x=>x.id===id);
-  const isNew = id.startsWith("NEW_");
-  $("#modal").innerHTML = `
-    <button class="close" onclick="closeModal()">×</button>
-    <div class="content edit">
-      <h2 style="font-size:24px">Ändra rätt</h2>
-      <label>Titel</label><input id="e_title" value="${attr(m.title)}">
-      <div class="row">
-        <div><label>Kök</label><input id="e_cuisine" value="${attr(m.cuisine)}"></div>
-        <div><label>Typ av måltid</label><input id="e_mealType" value="${attr(m.mealType)}"></div>
-      </div>
-      <div class="row">
-        <div><label>Protein</label><input id="e_protein" value="${attr(m.protein)}"></div>
-        <div><label>Svårighetsgrad</label><input id="e_effort" value="${attr(m.effort)}"></div>
-        <div><label>Tid</label><input id="e_time" value="${attr(m.time)}"></div>
-      </div>
-      <label>Inspiration / länkar <span class="hint">— en länk per rad (TikTok, Instagram, recept…)</span></label>
-      <textarea id="e_sources">${(m.sources||[]).join("\n")}</textarea>
-      <label>Ingredienser <span class="hint">— en per rad</span></label>
-      <textarea id="e_ings">${m.ingredients.join("\n")}</textarea>
-      <label>Tillvägagångssätt <span class="hint">— ett steg per rad</span></label>
-      <textarea id="e_method">${m.method.join("\n")}</textarea>
-      <div style="margin-top:22px">
-        <button class="editbtn" onclick="commitEdit('${m.id}')">Spara</button>
-        <button class="editbtn ghost" onclick="openDetail('${m.id}')">Avbryt</button>
-        ${isNew?`<button class="editbtn danger" onclick="confirmDelete('${m.id}')">Ta bort</button>`:""}
-      </div>
-    </div>`;
-}
-const lines = s => s.split("\n").map(x=>x.trim()).filter(Boolean);
-function commitEdit(id){
-  saveEdit(id, {
-    title: $("#e_title").value.trim(), cuisine: $("#e_cuisine").value.trim(),
-    mealType: $("#e_mealType").value.trim(), protein: $("#e_protein").value.trim(),
-    effort: $("#e_effort").value.trim(), time: $("#e_time").value.trim(),
-    veg: /veget/i.test($("#e_protein").value),
-    sources: lines($("#e_sources").value),
-    ingredients: lines($("#e_ings").value), method: lines($("#e_method").value)
-  });
-  toast("Sparat ✓"); renderFilters(); renderGrid(); openDetail(id);
-}
-function confirmDelete(id){
-  if(confirm("Ta bort den här rätten? (gäller bara rätter ni själva lagt till)")){
-    deleteMeal(id); closeModal(); renderFilters(); renderGrid(); toast("Borttagen");
-  }
-}
+/* in-app redigering borttagen — nya rätter & ändringar sker via uppdateringar */
 function closeModal(){ $("#overlay").classList.remove("open"); }
 $("#overlay").addEventListener("click", e=>{ if(e.target.id==="overlay") closeModal(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
-
-/* ---------- lägg till måltid ---------- */
-let pendingPhoto = null;
-$("#addBtn").onclick = openAdd;
-function openAdd(){
-  pendingPhoto = null;
-  const today = new Date().toISOString().slice(0,10);
-  $("#modal").innerHTML = `
-    <button class="close" onclick="closeModal()">×</button>
-    <div class="content edit">
-      <h2 style="font-size:24px">Lägg till måltid</h2>
-      <label>Foto <span class="req">*</span></label>
-      <div class="photopick" id="photopick">📷 Klicka för att välja eller ta en bild</div>
-      <input type="file" id="e_photo" accept="image/*" style="display:none">
-      <label>Titel <span class="req">*</span></label><input id="e_title" placeholder="t.ex. Krämig kycklingpasta">
-      <label>Inspiration / länkar <span class="hint">— klistra in TikTok, Instagram eller recept (en per rad)</span></label>
-      <textarea id="e_sources" placeholder="https://..."></textarea>
-
-      <p class="optnote">Resten är frivilligt, fyll i nu eller senare 👇</p>
-      <div class="row">
-        <div><label>Kök</label><input id="e_cuisine" placeholder="t.ex. Italienskt"></div>
-        <div><label>Typ av måltid</label><input id="e_mealType" value="Middag"></div>
-      </div>
-      <div class="row">
-        <div><label>Protein</label><input id="e_protein" placeholder="t.ex. Kyckling"></div>
-        <div><label>Svårighetsgrad</label><input id="e_effort" value="Medel"></div>
-        <div><label>Tid</label><input id="e_time" value="30–45 min"></div>
-      </div>
-      <label>Datum</label><input id="e_date" type="date" value="${today}">
-      <label>Ingredienser <span class="hint">— en per rad</span></label>
-      <textarea id="e_ings" placeholder="Pasta&#10;Grädde&#10;Parmesan"></textarea>
-      <label>Tillvägagångssätt <span class="hint">— ett steg per rad</span></label>
-      <textarea id="e_method" placeholder="Koka pastan&#10;Gör såsen&#10;Blanda ihop"></textarea>
-      <div style="margin-top:22px">
-        <button class="editbtn" onclick="commitAdd()">Spara rätt</button>
-        <button class="editbtn ghost" onclick="closeModal()">Avbryt</button>
-      </div>
-    </div>`;
-  $("#overlay").classList.add("open");
-  $("#photopick").onclick = ()=> $("#e_photo").click();
-  $("#e_photo").onchange = e => {
-    const f = e.target.files[0]; if(!f) return;
-    resizeImage(f, 1400, 0.82).then(dataUrl=>{ pendingPhoto = dataUrl; $("#photopick").innerHTML = `<img src="${dataUrl}">`; });
-  };
-}
-function commitAdd(){
-  const title = $("#e_title").value.trim();
-  if(!title){ toast("Ge rätten en titel"); return; }
-  if(!pendingPhoto){ toast("Välj ett foto först"); return; }
-  const protein = $("#e_protein").value.trim() || "Blandat";
-  const meal = {
-    id: "NEW_" + Date.now(), title, img: pendingPhoto,
-    date: $("#e_date").value || new Date().toISOString().slice(0,10),
-    cuisine: $("#e_cuisine").value.trim() || "Övrigt",
-    mealType: $("#e_mealType").value.trim() || "Middag",
-    protein, veg: /veget/i.test(protein),
-    effort: $("#e_effort").value.trim() || "Medel",
-    time: $("#e_time").value.trim() || "30–45 min",
-    tags: [], sources: lines($("#e_sources").value),
-    ingredients: lines($("#e_ings").value), method: lines($("#e_method").value)
-  };
-  addMeal(meal); closeModal(); clearFilters(); renderFilters(); renderGrid();
-  toast("Tillagd ✓"); openDetail(meal.id);
-}
-function resizeImage(file, maxDim, quality){
-  return new Promise(res=>{
-    const img=new Image(); const rd=new FileReader();
-    rd.onload=()=>{ img.onload=()=>{
-      let w=img.width,h=img.height;
-      if(w>h && w>maxDim){ h=h*maxDim/w; w=maxDim; } else if(h>maxDim){ w=w*maxDim/h; h=maxDim; }
-      const c=document.createElement("canvas"); c.width=w; c.height=h;
-      c.getContext("2d").drawImage(img,0,0,w,h);
-      res(c.toDataURL("image/jpeg",quality));
-    }; img.src=rd.result; };
-    rd.readAsDataURL(file);
-  });
-}
 
 /* ---------- roulette ---------- */
 const rFilterDefs = [
@@ -606,22 +480,6 @@ function renderStats(){
     cloud.appendChild(el("span",null,`${k} <b>${v}</b>`));
   });
 }
-
-/* ---------- export ---------- */
-function exportData(){
-  const merged = window.MEALS.concat(newMeals).map(applyEdits);
-  const content = "// Köket på Gränsgatan — måltidsdata (med era ändringar)\nwindow.MEALS = " + JSON.stringify(merged, null, 2) + ";\n";
-  const blob=new Blob([content],{type:"text/javascript"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="meals.js"; a.click();
-  toast("Laddade ner meals.js — ersätt den gamla filen för att spara");
-}
-(function(){
-  const f=document.querySelector("footer");
-  const btn=el("button","chip","⬇ Exportera (säkerhetskopia)");
-  btn.style.marginTop="10px"; btn.onclick=exportData;
-  f.appendChild(document.createElement("br")); f.appendChild(btn);
-})();
 
 /* ---------- init ---------- */
 $("#sub").textContent = `${DATA.length} hemlagade måltider och det blir fler`;
